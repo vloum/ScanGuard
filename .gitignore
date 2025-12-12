@@ -1,9 +1,9 @@
 # 扫描报告
 security-reports/
 reports/
-*.md
-!README.md
-!**/README.md
+
+# 文档文件（允许 docs/ 目录下的所有文件）
+# 注意：根路径下只保留 README.md，其他文档都在 docs/ 目录
 
 # 临时文件
 *.tmp

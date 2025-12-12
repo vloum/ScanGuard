@@ -341,7 +341,7 @@ relaxed.conf (持续) → 逐步收紧规则
 ## 📚 更多资源
 
 - [配置详细指南](../code-scan/CONFIG_GUIDE.md)
-- [团队使用指南](../TEAM_GUIDE.md)
+- [团队使用指南](../docs/TEAM_GUIDE.md)
 - [项目 README](../README.md)
 - [代码扫描文档](../code-scan/README.md)
 

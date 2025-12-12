@@ -23,7 +23,13 @@ ScanGuard 是一个团队级的综合安全扫描工具集，提供容器镜像�
 ```
 ScanGuard/
 ├── README.md                      # 项目主文档
-├── TEAM_GUIDE.md                  # 团队使用指南
+├── docs/                          # 文档目录
+│   ├── TEAM_GUIDE.md             # 团队使用指南
+│   ├── CHANGELOG.md              # 更新日志
+│   ├── EXAMPLES.md               # 使用示例
+│   ├── QUICK_REFERENCE.md        # 快速参考
+│   ├── SCAN_CAPABILITIES.md      # 扫描能力说明
+│   └── ...                       # 其他文档
 ├── configs/                       # 配置模板目录
 │   ├── README.md                 # 配置文件说明
 │   ├── strict.conf               # 严格模式配置
@@ -76,7 +82,7 @@ ScanGuard/
 
 如果你是第一次使用 ScanGuard，或者需要为团队配置扫描工具，请查看：
 
-📖 **[团队使用指南](TEAM_GUIDE.md)** - 详细的团队使用和配置说明
+📖 **[团队使用指南](docs/TEAM_GUIDE.md)** - 详细的团队使用和配置说明
 
 ### 方式三：镜像扫描
 
@@ -247,7 +253,7 @@ cp configs/exclusions-java.txt exclusions.txt
 cp configs/relaxed.conf sonar-rules.conf
 ```
 
-更多使用场景请查看 [TEAM_GUIDE.md](TEAM_GUIDE.md)
+更多使用场景请查看 [TEAM_GUIDE.md](docs/TEAM_GUIDE.md)
 
 ## 📚 配置选择指南
 
@@ -292,7 +298,11 @@ python3 -m unittest discover -s . -p "test_*.py" -v
 | [integrations/README.md](integrations/README.md) | **CI/CD 集成指南** ⭐ |
 | [integrations/QUICK_START.md](integrations/QUICK_START.md) | **快速集成指南** ⚡ |
 | [integrations/CNB_GUIDE.md](integrations/CNB_GUIDE.md) | **CNB 平台集成指南** ⭐ |
-| [TEAM_GUIDE.md](TEAM_GUIDE.md) | 团队使用指南 |
+| [docs/TEAM_GUIDE.md](docs/TEAM_GUIDE.md) | 团队使用指南 |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | 更新日志 |
+| [docs/EXAMPLES.md](docs/EXAMPLES.md) | 使用示例 |
+| [docs/QUICK_REFERENCE.md](docs/QUICK_REFERENCE.md) | 快速参考 |
+| [docs/SCAN_CAPABILITIES.md](docs/SCAN_CAPABILITIES.md) | 扫描能力说明 |
 | [configs/README.md](configs/README.md) | 配置模板说明 |
 | [code-scan/README.md](code-scan/README.md) | 代码扫描使用说明 |
 | [code-scan/CONFIG_GUIDE.md](code-scan/CONFIG_GUIDE.md) | 配置详细指南 |
@@ -332,7 +342,7 @@ bash -s -- <token> <project> [output] [wechat_key] [scan_dir]
 
 ### 传统方式（需要下载项目）
 
-如果你需要下载项目到本地使用，请查看 [TEAM_GUIDE.md](TEAM_GUIDE.md)
+如果你需要下载项目到本地使用，请查看 [TEAM_GUIDE.md](docs/TEAM_GUIDE.md)
 
 ## ❓ 常见问题
 
