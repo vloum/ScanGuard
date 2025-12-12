@@ -1,0 +1,33 @@
+# SonarQube 项目配置文件示例
+# 复制此文件为 sonar-project.properties 并放置在项目根目录
+
+# 项目基本信息
+sonar.projectKey=your-project-key
+sonar.projectName=Your Project Name
+
+# 源代码目录
+sonar.sources=.
+
+# 排除文件
+sonar.exclusions=**/__pycache__/**,**/node_modules/**,**/tests/**,**/.git/**
+
+# Python 规则配置
+# Cognitive Complexity 阈值（默认 15，可以设置为更大的值）
+# 注意：这个配置需要在 SonarQube 服务器上设置规则参数
+# 或者通过 Quality Profile 配置
+
+# 其他常用 Python 规则配置示例：
+# - 函数参数数量阈值（默认 7）
+# sonar.python.complexity.max=20
+
+# - 文件复杂度阈值
+# sonar.python.complexity.file.max=200
+
+# - 类复杂度阈值
+# sonar.python.complexity.class.max=50
+
+# 注意：
+# 1. 规则参数的具体名称可能因 SonarQube 版本而异
+# 2. 某些规则参数需要在 SonarQube 服务器上通过 Quality Profile 配置
+# 3. 建议在 SonarQube Web UI 中配置项目级别的规则参数
+

@@ -1,0 +1,55 @@
+# ScanGuard 代码扫描 - GitLab CI 配置
+# 使用方法：将此配置添加到你的 .gitlab-ci.yml 文件中
+
+image: docker:latest
+
+services:
+  - docker:dind
+
+variables:
+  SONAR_HOST: "https://sonar.fagougou.com"  # 修改为你的 SonarQube 地址
+  # 在 GitLab CI/CD Variables 中设置：
+  # SONAR_TOKEN: SonarQube Token（必需）
+  # SONAR_PROJECT: 项目 Key（可选，默认使用 CI_PROJECT_NAME）
+  # WECHAT_KEY: 企业微信 webhook key（可选）
+
+stages:
+  - test
+  - scan
+
+# 代码扫描任务
+code-quality-scan:
+  stage: scan
+  before_script:
+    - apk add --no-cache curl
+    - docker pull sonarsource/sonar-scanner-cli:latest
+  script:
+    - |
+      curl -sL https://raw.githubusercontent.com/your-org/ScanGuard/main/integrations/scripts/code-scan.sh | \
+      bash -s -- \
+        ${SONAR_TOKEN} \
+        ${SONAR_PROJECT:-${CI_PROJECT_NAME}} \
+        "代码审查报告.md" \
+        ${WECHAT_KEY} \
+        ${CI_PROJECT_DIR}
+  artifacts:
+    reports:
+      # 如果 SonarQube 支持，可以添加质量门禁报告
+    paths:
+      - "代码审查报告.md"
+      - "reports/*.md"
+    expire_in: 30 days
+  only:
+    - merge_requests
+    - main
+    - master
+  allow_failure: false  # 设置为 true 允许扫描失败不影响流水线
+
+# 可选：仅扫描合并请求
+code-quality-scan-mr:
+  extends: code-quality-scan
+  only:
+    - merge_requests
+  variables:
+    SONAR_PROJECT: "${CI_PROJECT_NAME}-${CI_MERGE_REQUEST_IID}"
+

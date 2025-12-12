@@ -1,0 +1,45 @@
+# 扫描报告
+security-reports/
+reports/
+*.md
+!README.md
+!**/README.md
+
+# 临时文件
+*.tmp
+*.log
+.tmp_*
+analyze_and_push.py
+
+# SonarQube 数据
+sonarqube-data/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 环境变量文件
+.env
+.env.local
+
+# 日志文件
+*.log
+logs/
+

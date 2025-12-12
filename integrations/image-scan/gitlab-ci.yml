@@ -1,0 +1,52 @@
+# ScanGuard 镜像扫描 - GitLab CI 配置
+# 使用方法：将此配置添加到你的 .gitlab-ci.yml 文件中
+
+image: docker:latest
+
+services:
+  - docker:dind
+
+variables:
+  TRIVY_VERSION: "latest"
+  # 在 GitLab CI/CD Variables 中设置：
+  # WECHAT_KEY: 企业微信 webhook key（可选）
+
+stages:
+  - build
+  - scan
+
+# 镜像扫描任务
+image-security-scan:
+  stage: scan
+  before_script:
+    - apk add --no-cache curl
+    - docker pull aquasec/trivy:${TRIVY_VERSION}
+  script:
+    # 构建镜像（如果还没有）
+    - |
+      if [ -n "$CI_REGISTRY_IMAGE" ]; then
+        IMAGE_NAME="${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}"
+        docker build -t ${IMAGE_NAME} .
+      else
+        IMAGE_NAME="${CI_PROJECT_NAME}:${CI_COMMIT_REF_SLUG}"
+        docker build -t ${IMAGE_NAME} .
+      fi
+    
+    # 执行扫描
+    - |
+      curl -sL https://raw.githubusercontent.com/your-org/ScanGuard/main/integrations/scripts/image-scan.sh | \
+      bash -s -- ${IMAGE_NAME} ${BLOCK_LEVEL:-HIGH} ${WECHAT_KEY}
+  only:
+    - branches
+    - tags
+  allow_failure: false  # 设置为 true 允许扫描失败不影响流水线
+
+# 可选：仅扫描特定分支
+image-security-scan-main:
+  extends: image-security-scan
+  only:
+    - main
+    - master
+  variables:
+    BLOCK_LEVEL: "CRITICAL"  # 主分支使用更严格的级别
+

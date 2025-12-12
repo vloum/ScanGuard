@@ -1,0 +1,206 @@
+# ===========================================
+# ScanGuard 通用排除规则
+# ===========================================
+# 此文件定义了代码扫描时需要排除的文件和目录
+# 适用于多语言项目
+# ===========================================
+
+# ============ Python 相关 ============
+**/__pycache__/**
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/*$py.class
+**/venv/**
+**/env/**
+**/.venv/**
+**/ENV/**
+**/env.bak/**
+**/venv.bak/**
+**/*.egg-info/**
+**/*.egg
+**/.eggs/**
+**/eggs/**
+**/wheels/**
+**/*.so
+**/.Python
+**/develop-eggs/**
+**/pip-wheel-metadata/**
+**/share/python-wheels/**
+**/.installed.cfg
+**/MANIFEST
+**/.tox/**
+**/.nox/**
+**/.coverage
+**/.coverage.*
+**/.cache
+**/nosetests.xml
+**/coverage.xml
+**/*.cover
+**/.hypothesis/**
+**/.pytest_cache/**
+**/.ipynb_checkpoints
+**/profile_default/**
+**/ipython_config.py
+**/.python-version
+**/__pypackages__/**
+**/celerybeat-schedule
+**/celerybeat.pid
+**/*.sage.py
+**/.spyderproject
+**/.spyproject
+**/.ropeproject
+**/site
+**/.mypy_cache/**
+**/.dmypy.json
+**/dmypy.json
+**/.pyre/**
+
+# ============ Java 相关 ============
+**/target/**
+**/build/**
+**/.gradle/**
+**/.mvn/**
+**/out/**
+**/*.class
+**/*.jar
+**/*.war
+**/*.ear
+**/.settings/**
+**/.classpath
+**/.project
+**/.factorypath
+**/dependency-reduced-pom.xml
+**/buildNumber.properties
+**/.mvn/timing.properties
+**/.mvn/wrapper/maven-wrapper.jar
+
+# ============ JavaScript/Node.js 相关 ============
+**/node_modules/**
+**/dist/**
+**/bower_components/**
+**/.npm/**
+**/.yarn/**
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+**/lerna-debug.log*
+**/.next/**
+**/.nuxt/**
+**/.cache/**
+**/.parcel-cache/**
+
+# ============ 前端构建产物 ============
+**/public/build/**
+**/public/dist/**
+**/static/build/**
+**/static/dist/**
+
+# ============ 版本控制 ============
+**/.git/**
+**/.svn/**
+**/.hg/**
+
+# ============ IDE 配置 ============
+**/.vscode/**
+**/.idea/**
+**/*.swp
+**/*.swo
+**/*~
+**/.DS_Store
+**/Thumbs.db
+
+# ============ 测试和覆盖率 ============
+**/tests/**
+**/test/**
+**/__tests__/**
+**/coverage/**
+**/.nyc_output/**
+
+# ============ 文档 ============
+**/docs/**
+**/doc/**
+**/*.md
+**/README*.md
+**/CHANGELOG*.md
+**/LICENSE*.md
+**/CONTRIBUTING*.md
+**/API_DOCUMENT.md
+**/SUMMARY_PARTS_API.md
+**/FASTAPI_MIGRATION.md
+**/MIGRATION*.md
+
+# ============ 配置文件（选择性排除）============
+# 注意：不排除 pom.xml, package.json 等项目配置文件
+**/.dockerignore
+**/.gitignore
+**/.editorconfig
+**/.eslintignore
+**/.prettierignore
+**/docker-compose*.yml
+**/Dockerfile*
+**/nginx*.conf
+**/gunicorn*.conf.py
+
+# ============ 日志和临时文件 ============
+**/*.log
+**/logs/**
+**/temp/**
+**/tmp/**
+**/*.tmp
+
+# ============ 数据库和缓存 ============
+**/migrations/**
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/chroma_db/**
+**/redis-data/**
+
+# ============ 部署和运维 ============
+**/sonarqube-data/**
+**/mvp-audit/**
+**/deploy/**
+**/k8s/**
+**/kubernetes/**
+
+# ============ 报告 ============
+**/reports/**
+**/report/**
+
+# ============ 二进制和媒体文件 ============
+**/*.docx
+**/*.xlsx
+**/*.pdf
+**/*.doc
+**/*.ppt
+**/*.pptx
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/*.gif
+**/*.ico
+**/*.svg
+**/*.mp4
+**/*.mp3
+
+# ============ 数据文件 ============
+**/*.jsonl
+**/*.csv
+**/*.tsv
+**/*.parquet
+
+# ============ 脚本（根据需要调整）============
+# 注意：如果需要扫描 shell 脚本，请注释掉下面这行
+# **/scripts/*.sh
+
+# ============ 其他 ============
+**/instance/**
+**/.webassets-cache
+**/.scrapy
+**/downloads/**
+**/lib/**
+**/lib64/**
+**/parts/**
+**/sdist/**
+**/var/**

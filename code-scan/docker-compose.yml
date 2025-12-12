@@ -1,0 +1,57 @@
+name: sonarqube
+
+services:
+  # PostgreSQL 数据库（SonarQube 需要）
+  sonarqube-db:
+    image: postgres:15-alpine
+    container_name: sonarqube-db
+    environment:
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: sonar
+      POSTGRES_DB: sonar
+    volumes:
+      - ./sonarqube-data/db:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - sonarqube-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sonar"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # SonarQube 服务器
+  sonarqube:
+    image: sonarqube:community
+    container_name: sonarqube
+    depends_on:
+      sonarqube-db:
+        condition: service_healthy
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://sonarqube-db:5432/sonar
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: sonar
+      # 可选：设置内存限制（根据服务器配置调整）
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    # SonarQube 容器内使用 UID 1000，需要确保目录权限正确
+    # user: "1000:1000"
+    volumes:
+      - ./sonarqube-data/data:/opt/sonarqube/data
+      - ./sonarqube-data/extensions:/opt/sonarqube/extensions
+      - ./sonarqube-data/logs:/opt/sonarqube/logs
+    ports:
+      - "9000:9000"
+    restart: unless-stopped
+    networks:
+      - sonarqube-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9000/api/system/status || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+networks:
+  sonarqube-network:
+    driver: bridge
+

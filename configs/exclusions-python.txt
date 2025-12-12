@@ -1,0 +1,136 @@
+# ============================================
+# Python 项目扫描排除配置
+# ============================================
+# 用法：将此文件复制到项目根目录并重命名为 exclusions.txt
+# cp configs/exclusions-python.txt <项目根目录>/exclusions.txt
+# ============================================
+
+# Python 编译和缓存文件
+**/__pycache__/**
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/*$py.class
+**/.Python
+
+# 虚拟环境
+**/venv/**
+**/env/**
+**/.venv/**
+**/ENV/**
+**/env.bak/**
+**/venv.bak/**
+
+# Django 相关
+**/migrations/**              # Django 数据库迁移文件
+**/manage.py                  # Django 管理脚本
+**/wsgi.py                    # WSGI 入口
+**/asgi.py                    # ASGI 入口
+
+# Flask 相关
+**/instance/**
+**/.webassets-cache
+
+# FastAPI 相关
+**/.cache
+
+# 测试相关（根据需要调整是否扫描）
+**/tests/**
+**/test/**
+**/*_test.py
+**/test_*.py
+**/.pytest_cache/**
+**/.tox/**
+**/.nox/**
+**/.coverage
+**/.coverage.*
+**/htmlcov/**
+**/coverage.xml
+**/*.cover
+**/.hypothesis/**
+**/nosetests.xml
+
+# 构建和分发
+**/build/**
+**/dist/**
+**/eggs/**
+**/.eggs/**
+**/wheels/**
+**/pip-wheel-metadata/**
+**/share/python-wheels/**
+**/*.egg-info/**
+**/*.egg
+**/develop-eggs/**
+**/downloads/**
+**/sdist/**
+**/var/**
+**/.installed.cfg
+**/MANIFEST
+
+# 文档
+**/docs/**
+**/doc/**
+**/docs/_build/**
+
+# IDE 和编辑器
+**/.vscode/**
+**/.idea/**
+**/*.swp
+**/*.swo
+**/*~
+**/.DS_Store
+**/Thumbs.db
+
+# 日志文件
+**/*.log
+**/logs/**
+**/temp/**
+**/*.tmp
+
+# 数据库
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+
+# Jupyter Notebook
+**/.ipynb_checkpoints
+**/profile_default/**
+**/ipython_config.py
+
+# 配置文件（根据需要调整）
+# **/settings.py              # 生产环境配置可能需要扫描
+# **/config.py
+
+# 静态文件和媒体文件
+**/static/**
+**/media/**
+**/staticfiles/**
+
+# Celery
+**/celerybeat-schedule
+**/celerybeat.pid
+
+# 数据文件
+**/*.csv
+**/*.json
+**/*.jsonl
+**/*.xml
+**/*.xlsx
+**/*.docx
+**/*.pdf
+
+# 其他
+**/.mypy_cache/**
+**/.dmypy.json
+**/dmypy.json
+**/.pyre/**
+**/.pytype/**
+**/.ruff_cache/**
+
+# 第三方库和工具
+**/lib/**
+**/lib64/**
+**/parts/**
+**/.Python
+**/site/**
+

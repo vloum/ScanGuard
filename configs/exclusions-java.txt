@@ -1,0 +1,107 @@
+# ============================================
+# Java 项目扫描排除配置
+# ============================================
+# 用法：将此文件复制到项目根目录并重命名为 exclusions.txt
+# cp configs/exclusions-java.txt <项目根目录>/exclusions.txt
+# ============================================
+
+# Maven 构建输出
+**/target/**
+**/.mvn/**
+**/mvnw
+**/mvnw.cmd
+
+# Gradle 构建输出
+**/build/**
+**/.gradle/**
+**/gradle/**
+**/gradlew
+**/gradlew.bat
+
+# IDE 输出目录
+**/out/**
+**/bin/**
+**/.settings/**
+**/.classpath
+**/.project
+
+# IDE 配置
+**/.idea/**
+**/.vscode/**
+**/*.iml
+**/*.ipr
+**/*.iws
+
+# 编译输出
+**/*.class
+**/*.jar
+**/*.war
+**/*.ear
+**/*.nar
+
+# 测试相关（根据需要调整）
+**/src/test/**
+**/*Test.java
+**/*Tests.java
+**/*TestCase.java
+
+# 日志文件
+**/*.log
+**/logs/**
+**/temp/**
+**/*.tmp
+
+# 生成的代码
+**/generated/**
+**/generated-sources/**
+**/generated-test-sources/**
+**/lombok.config
+**/lombok/**
+
+# 配置和资源（根据需要调整）
+# **/application.properties  # 生产配置可能需要扫描
+# **/application.yml
+# **/application-*.yml
+
+# 实体和 DTO（根据需要调整是否扫描）
+# **/entity/**              # 简单实体类可以选择不扫描
+# **/dto/**                 # DTO 类可以选择不扫描
+# **/vo/**                  # VO 类可以选择不扫描
+# **/domain/**
+# **/model/**
+
+# 数据库脚本
+**/sql/**
+**/*.sql
+
+# 静态资源
+**/static/**
+**/public/**
+**/resources/static/**
+**/resources/public/**
+
+# 前端资源（如果是前后端混合项目）
+**/node_modules/**
+**/dist/**
+**/webapp/**
+
+# 文档
+**/docs/**
+**/doc/**
+
+# 其他
+**/.DS_Store
+**/Thumbs.db
+**/*.swp
+**/*.swo
+**/*~
+
+# Spring Boot 特定
+**/BOOT-INF/**
+**/META-INF/**
+
+# 数据库文件
+**/*.db
+**/*.sqlite
+**/*.h2.db
+

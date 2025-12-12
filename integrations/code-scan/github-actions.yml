@@ -1,0 +1,62 @@
+# ScanGuard 代码扫描 - GitHub Actions 配置
+# 使用方法：将此文件保存为 .github/workflows/code-scan.yml
+
+name: Code Quality Scan
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+env:
+  SONAR_HOST: https://sonar.fagougou.com  # 修改为你的 SonarQube 地址
+
+jobs:
+  scan:
+    name: Scan Code Quality
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+      with:
+        fetch-depth: 0  # 完整历史记录用于 SonarQube
+    
+    - name: Run ScanGuard Code Scan
+      run: |
+        curl -sL https://raw.githubusercontent.com/your-org/ScanGuard/main/integrations/scripts/code-scan.sh | \
+        bash -s -- \
+          ${{ secrets.SONAR_TOKEN }} \
+          ${{ github.repository }} \
+          "代码审查报告.md" \
+          ${{ secrets.WECHAT_KEY }} \
+          ${{ github.workspace }}
+      env:
+        SONAR_HOST: ${{ env.SONAR_HOST }}
+    
+    - name: Upload scan report
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: code-scan-report
+        path: |
+          代码审查报告.md
+          reports/*.md
+        retention-days: 30
+    
+    - name: Comment PR
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v6
+      with:
+        script: |
+          const fs = require('fs');
+          const report = fs.readFileSync('代码审查报告.md', 'utf8');
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: '## 📊 代码扫描报告\n\n' + report
+          });
+
