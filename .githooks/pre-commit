@@ -1,0 +1,23 @@
+#!/bin/bash
+# Git pre-commit hook: 自动更新 README.md 中的最后更新时间
+
+# 获取当前日期（格式：YYYY年MM月）
+CURRENT_DATE=$(date +"%Y年%m月")
+
+# 更新 README.md 中的最后更新时间
+if [ -f "README.md" ]; then
+    # 使用 sed 替换占位符
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        # macOS
+        sed -i '' "s|<!-- LAST_UPDATE_DATE -->|${CURRENT_DATE}|g" README.md
+    else
+        # Linux
+        sed -i "s|<!-- LAST_UPDATE_DATE -->|${CURRENT_DATE}|g" README.md
+    fi
+    
+    # 将更新后的 README.md 添加到暂存区
+    git add README.md
+fi
+
+exit 0
+

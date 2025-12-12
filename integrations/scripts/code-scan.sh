@@ -45,7 +45,7 @@ fi
 # 下载 exclusions 配置（如果项目中没有）
 if [ ! -f "${SCAN_DIR}/exclusions.txt" ]; then
     echo -e "${YELLOW}[INFO] 下载默认排除规则...${NC}"
-    curl -sL https://raw.githubusercontent.com/your-org/ScanGuard/main/code-scan/exclusions.txt -o "${SCAN_DIR}/exclusions.txt" || true
+    curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/code-scan/exclusions.txt -o "${SCAN_DIR}/exclusions.txt" || true
 fi
 
 # 读取 exclusions
@@ -76,7 +76,16 @@ if [ $SCAN_RESULT -eq 0 ] && [ -n "$WECHAT_KEY" ]; then
     
     # 下载报告生成脚本
     REPORT_SCRIPT="/tmp/generate_report.py"
-    curl -sL https://raw.githubusercontent.com/your-org/ScanGuard/main/code-scan/generate_report.py -o ${REPORT_SCRIPT}
+    if ! curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/code-scan/generate_report.py -o ${REPORT_SCRIPT}; then
+        echo -e "${RED}错误: 无法下载报告生成脚本${NC}"
+        exit 1
+    fi
+    # 验证下载的文件是否有效
+    if [ ! -s "${REPORT_SCRIPT}" ] || ! head -1 "${REPORT_SCRIPT}" | grep -q "python\|import\|#"; then
+        echo -e "${RED}错误: 下载的 Python 脚本无效${NC}"
+        rm -f ${REPORT_SCRIPT}
+        exit 1
+    fi
     
     # 使用 Docker 生成报告
     docker run --rm \

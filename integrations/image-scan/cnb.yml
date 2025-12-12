@@ -1,0 +1,113 @@
+# ScanGuard 镜像扫描 - CNB CI/CD 配置
+# 使用方法：将此配置添加到你的 .cnb.yml 文件中，或创建独立的 .cnb.yml 文件
+# 参考文档：https://docs.cnb.cool/zh/build/configuration.html
+
+main:
+  push:
+    - docker:
+        image: docker:latest
+      stages:
+        - name: 安装依赖
+          script: |
+            apk add --no-cache curl
+            docker pull aquasec/trivy:latest
+        - name: 构建镜像
+          script: |
+            # 如果使用 CNB 的镜像构建，镜像名称会自动生成
+            # 否则需要手动构建
+            # 注意：CNB 环境变量可能不同，请根据实际情况调整
+            if [ -n "${CI_REGISTRY_IMAGE}" ]; then
+              IMAGE_NAME="${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG:-latest}"
+            elif [ -n "${CNB_REGISTRY_IMAGE}" ]; then
+              IMAGE_NAME="${CNB_REGISTRY_IMAGE}:${CNB_BRANCH:-latest}"
+            else
+              # 使用项目名称和分支名
+              PROJECT_NAME="${CI_PROJECT_NAME:-${CNB_PROJECT_NAME:-scan-project}}"
+              BRANCH_NAME="${CI_COMMIT_REF_SLUG:-${CNB_BRANCH:-main}}"
+              IMAGE_NAME="${PROJECT_NAME}:${BRANCH_NAME}"
+            fi
+            echo "IMAGE_NAME=${IMAGE_NAME}" > /tmp/scan-env.txt
+            echo "✅ 镜像名称: ${IMAGE_NAME}"
+            # 如果项目有 Dockerfile，可以在这里构建
+            # docker build -t ${IMAGE_NAME} .
+        - name: 执行镜像安全扫描
+          script: |
+            # 从环境变量读取镜像名称
+            source $CNB_ENV_FILE
+            curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/image-scan.sh | \
+            bash -s -- ${IMAGE_NAME} ${BLOCK_LEVEL:-HIGH} ${WECHAT_KEY}
+          env:
+            # 在 CNB 密钥仓库中设置以下环境变量：
+            # WECHAT_KEY: 企业微信 webhook key（可选）
+            # BLOCK_LEVEL: 阻断级别，可选值：CRITICAL, HIGH, MEDIUM, LOW, NONE（默认：HIGH）
+
+# 可选：仅扫描主分支，使用更严格的级别
+master:
+  push:
+    - docker:
+        image: docker:latest
+      stages:
+        - name: 安装依赖
+          script: |
+            apk add --no-cache curl
+            docker pull aquasec/trivy:latest
+        - name: 构建镜像
+          script: |
+            if [ -n "${CI_REGISTRY_IMAGE}" ]; then
+              IMAGE_NAME="${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG:-latest}"
+            elif [ -n "${CNB_REGISTRY_IMAGE}" ]; then
+              IMAGE_NAME="${CNB_REGISTRY_IMAGE}:${CNB_BRANCH:-latest}"
+            else
+              PROJECT_NAME="${CI_PROJECT_NAME:-${CNB_PROJECT_NAME:-scan-project}}"
+              BRANCH_NAME="${CI_COMMIT_REF_SLUG:-${CNB_BRANCH:-main}}"
+              IMAGE_NAME="${PROJECT_NAME}:${BRANCH_NAME}"
+            fi
+            echo "IMAGE_NAME=${IMAGE_NAME}" > /tmp/scan-env.txt
+            echo "✅ 镜像名称: ${IMAGE_NAME}"
+        - name: 执行镜像安全扫描（严格模式）
+          script: |
+            if [ -f /tmp/scan-env.txt ]; then
+              source /tmp/scan-env.txt
+            fi
+            IMAGE_NAME="${IMAGE_NAME:-${CI_PROJECT_NAME:-${CNB_PROJECT_NAME:-scan-project}}:${CI_COMMIT_REF_SLUG:-${CNB_BRANCH:-latest}}}"
+            echo "🔍 开始扫描镜像（严格模式）: ${IMAGE_NAME}"
+            curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/image-scan.sh | \
+            bash -s -- ${IMAGE_NAME} CRITICAL ${WECHAT_KEY}
+          env:
+            BLOCK_LEVEL: "CRITICAL"  # 主分支使用更严格的级别
+
+# 可选：扫描标签（发布版本）
+tag:
+  push:
+    - docker:
+        image: docker:latest
+      stages:
+        - name: 安装依赖
+          script: |
+            apk add --no-cache curl
+            docker pull aquasec/trivy:latest
+        - name: 构建镜像
+          script: |
+            if [ -n "${CI_REGISTRY_IMAGE}" ]; then
+              IMAGE_NAME="${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG:-latest}"
+            elif [ -n "${CNB_REGISTRY_IMAGE}" ]; then
+              IMAGE_NAME="${CNB_REGISTRY_IMAGE}:${CNB_TAG:-latest}"
+            else
+              PROJECT_NAME="${CI_PROJECT_NAME:-${CNB_PROJECT_NAME:-scan-project}}"
+              TAG_NAME="${CI_COMMIT_TAG:-${CNB_TAG:-latest}}"
+              IMAGE_NAME="${PROJECT_NAME}:${TAG_NAME}"
+            fi
+            echo "IMAGE_NAME=${IMAGE_NAME}" > /tmp/scan-env.txt
+            echo "✅ 镜像名称: ${IMAGE_NAME}"
+        - name: 执行镜像安全扫描（发布版本）
+          script: |
+            if [ -f /tmp/scan-env.txt ]; then
+              source /tmp/scan-env.txt
+            fi
+            IMAGE_NAME="${IMAGE_NAME:-${CI_PROJECT_NAME:-${CNB_PROJECT_NAME:-scan-project}}:${CI_COMMIT_TAG:-${CNB_TAG:-latest}}}"
+            echo "🔍 开始扫描镜像（发布版本）: ${IMAGE_NAME}"
+            curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/image-scan.sh | \
+            bash -s -- ${IMAGE_NAME} CRITICAL ${WECHAT_KEY}
+          env:
+            BLOCK_LEVEL: "CRITICAL"  # 发布版本使用最严格级别
+

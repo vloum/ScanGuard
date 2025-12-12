@@ -18,7 +18,7 @@ pipeline {
                 script {
                     def projectKey = env.SONAR_PROJECT ?: env.JOB_NAME
                     sh """
-                        curl -sL https://raw.githubusercontent.com/your-org/ScanGuard/main/integrations/scripts/code-scan.sh | \
+                        curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
                         bash -s -- \
                           \${SONAR_TOKEN} \
                           ${projectKey} \

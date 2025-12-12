@@ -1,0 +1,111 @@
+# ScanGuard 代码扫描 - CNB CI/CD 配置
+# 使用方法：将此配置添加到你的 .cnb.yml 文件中，或创建独立的 .cnb.yml 文件
+# 参考文档：https://docs.cnb.cool/zh/build/configuration.html
+
+main:
+  push:
+    - docker:
+        image: sonarsource/sonar-scanner-cli:latest
+      stages:
+        - name: 安装依赖
+          script: |
+            apk add --no-cache curl
+        - name: 执行代码质量扫描
+          script: |
+            # 兼容 CNB 和 GitLab CI 环境变量
+            PROJECT_NAME="${SONAR_PROJECT:-${CI_PROJECT_NAME:-${CNB_PROJECT_NAME:-scan-project}}}"
+            PROJECT_DIR="${CI_PROJECT_DIR:-${CNB_PROJECT_DIR:-.}}"
+            echo "🔍 开始扫描项目: ${PROJECT_NAME}"
+            echo "📁 项目目录: ${PROJECT_DIR}"
+            curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
+            bash -s -- \
+              ${SONAR_TOKEN} \
+              ${PROJECT_NAME} \
+              "代码审查报告.md" \
+              ${WECHAT_KEY} \
+              ${PROJECT_DIR}
+          env:
+            # 在 CNB 密钥仓库中设置以下环境变量：
+            # SONAR_TOKEN: SonarQube Token（必需）
+            # SONAR_HOST: SonarQube 服务器地址（默认: http://localhost:9000）
+            # SONAR_PROJECT: 项目 Key（可选，默认使用 CNB_PROJECT_NAME）
+            # WECHAT_KEY: 企业微信 webhook key（可选）
+        - name: 上传扫描报告
+          script: |
+            # CNB 会自动保存构建产物
+            if [ -f "代码审查报告.md" ]; then
+              echo "✅ 扫描报告已生成：代码审查报告.md"
+              ls -lh "代码审查报告.md"
+            fi
+          artifacts:
+            paths:
+              - "代码审查报告.md"
+              - "reports/*.md"
+
+# 可选：仅扫描合并请求
+merge_request:
+  push:
+    - docker:
+        image: sonarsource/sonar-scanner-cli:latest
+      stages:
+        - name: 安装依赖
+          script: |
+            apk add --no-cache curl
+        - name: 执行代码质量扫描（合并请求）
+          script: |
+            # 为合并请求创建独立的项目 Key
+            BASE_PROJECT="${CI_PROJECT_NAME:-${CNB_PROJECT_NAME:-scan-project}}"
+            MR_ID="${CI_MERGE_REQUEST_IID:-${CNB_MERGE_REQUEST_IID:-${CI_COMMIT_SHA:0:8:-${CNB_COMMIT_SHA:0:8}}}}"
+            PROJECT_KEY="${BASE_PROJECT}-mr-${MR_ID}"
+            PROJECT_DIR="${CI_PROJECT_DIR:-${CNB_PROJECT_DIR:-.}}"
+            echo "🔍 开始扫描合并请求: ${PROJECT_KEY}"
+            curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
+            bash -s -- \
+              ${SONAR_TOKEN} \
+              ${PROJECT_KEY} \
+              "代码审查报告.md" \
+              ${WECHAT_KEY} \
+              ${PROJECT_DIR}
+          env:
+            SONAR_PROJECT: "${CI_PROJECT_NAME:-${CNB_PROJECT_NAME:-scan-project}}-mr-${CI_MERGE_REQUEST_IID:-${CNB_MERGE_REQUEST_IID:-${CI_COMMIT_SHA:0:8:-${CNB_COMMIT_SHA:0:8}}}}"
+        - name: 上传扫描报告
+          script: |
+            if [ -f "代码审查报告.md" ]; then
+              echo "✅ 合并请求扫描报告已生成：代码审查报告.md"
+            fi
+          artifacts:
+            paths:
+              - "代码审查报告.md"
+              - "reports/*.md"
+
+# 可选：扫描开发分支
+develop:
+  push:
+    - docker:
+        image: sonarsource/sonar-scanner-cli:latest
+      stages:
+        - name: 安装依赖
+          script: |
+            apk add --no-cache curl
+        - name: 执行代码质量扫描（开发分支）
+          script: |
+            PROJECT_NAME="${SONAR_PROJECT:-${CI_PROJECT_NAME:-${CNB_PROJECT_NAME:-scan-project}}-develop}"
+            PROJECT_DIR="${CI_PROJECT_DIR:-${CNB_PROJECT_DIR:-.}}"
+            echo "🔍 开始扫描开发分支: ${PROJECT_NAME}"
+            curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
+            bash -s -- \
+              ${SONAR_TOKEN} \
+              ${PROJECT_NAME} \
+              "代码审查报告.md" \
+              ${WECHAT_KEY} \
+              ${PROJECT_DIR}
+        - name: 上传扫描报告
+          script: |
+            if [ -f "代码审查报告.md" ]; then
+              echo "✅ 开发分支扫描报告已生成：代码审查报告.md"
+            fi
+          artifacts:
+            paths:
+              - "代码审查报告.md"
+              - "reports/*.md"
+

@@ -25,7 +25,7 @@ code-quality-scan:
     - docker pull sonarsource/sonar-scanner-cli:latest
   script:
     - |
-      curl -sL https://raw.githubusercontent.com/your-org/ScanGuard/main/integrations/scripts/code-scan.sh | \
+      curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
       bash -s -- \
         ${SONAR_TOKEN} \
         ${SONAR_PROJECT:-${CI_PROJECT_NAME}} \

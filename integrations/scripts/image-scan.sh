@@ -84,7 +84,16 @@ if [ -f "$JSON_REPORT" ] && [ -n "$WEBHOOK_URL" ]; then
     
     # 下载报告生成脚本
     REPORT_SCRIPT="/tmp/generate_report.py"
-    curl -sL https://raw.githubusercontent.com/your-org/ScanGuard/main/image-scan/generate_report.py -o ${REPORT_SCRIPT}
+    if ! curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/image-scan/generate_report.py -o ${REPORT_SCRIPT}; then
+        echo -e "${RED}错误: 无法下载报告生成脚本${NC}"
+        exit 1
+    fi
+    # 验证下载的文件是否有效
+    if [ ! -s "${REPORT_SCRIPT}" ] || ! head -1 "${REPORT_SCRIPT}" | grep -q "python\|import\|#"; then
+        echo -e "${RED}错误: 下载的 Python 脚本无效${NC}"
+        rm -f ${REPORT_SCRIPT}
+        exit 1
+    fi
     
     # 使用 Docker 生成报告
     docker run --rm \

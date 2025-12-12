@@ -25,7 +25,7 @@ pipeline {
             steps {
                 script {
                     sh """
-                        curl -sL https://raw.githubusercontent.com/your-org/ScanGuard/main/integrations/scripts/image-scan.sh | \
+                        curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/image-scan.sh | \
                         bash -s -- ${env.IMAGE_NAME} ${env.BLOCK_LEVEL} \${WECHAT_KEY}
                     """
                 }

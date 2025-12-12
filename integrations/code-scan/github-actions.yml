@@ -26,7 +26,7 @@ jobs:
     
     - name: Run ScanGuard Code Scan
       run: |
-        curl -sL https://raw.githubusercontent.com/your-org/ScanGuard/main/integrations/scripts/code-scan.sh | \
+        curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
         bash -s -- \
           ${{ secrets.SONAR_TOKEN }} \
           ${{ github.repository }} \

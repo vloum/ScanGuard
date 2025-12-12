@@ -14,7 +14,7 @@ ScanGuard 是一个团队级的综合安全扫描工具集，提供容器镜像�
 - 🌍 **多语言支持**：Python、Java、JavaScript/TypeScript、Go、C#、PHP 等
 - 📊 **灵活配置**：严格、标准、宽松三种预设模式，支持自定义
 - 👥 **团队协作**：统一的配置管理，适应不同团队需求
-- 🔄 **CI/CD 集成**：无缝接入 GitLab/Jenkins/GitHub Actions
+- 🔄 **CI/CD 集成**：无缝接入 GitLab/Jenkins/GitHub Actions/CNB 平台
 - 💬 **企微通知**：扫描结果自动推送到企业微信
 - 📈 **质量门禁**：可配置的质量标准和问题阈值
 
@@ -41,11 +41,14 @@ ScanGuard/
 │   ├── image-scan/               # 镜像扫描集成配置
 │   │   ├── gitlab-ci.yml        # GitLab CI 配置
 │   │   ├── github-actions.yml   # GitHub Actions 配置
-│   │   └── jenkins-pipeline.groovy # Jenkins Pipeline
+│   │   ├── jenkins-pipeline.groovy # Jenkins Pipeline
+│   │   └── cnb.yml              # CNB 平台配置 ⭐
 │   ├── code-scan/                # 代码扫描集成配置
 │   │   ├── gitlab-ci.yml        # GitLab CI 配置
 │   │   ├── github-actions.yml   # GitHub Actions 配置
-│   │   └── jenkins-pipeline.groovy # Jenkins Pipeline
+│   │   ├── jenkins-pipeline.groovy # Jenkins Pipeline
+│   │   └── cnb.yml              # CNB 平台配置 ⭐
+│   ├── CNB_GUIDE.md             # CNB 平台集成指南 ⭐
 │   └── scripts/                  # 可执行脚本
 │       ├── image-scan.sh         # 镜像扫描一键脚本
 │       └── code-scan.sh          # 代码扫描一键脚本
@@ -288,6 +291,7 @@ python3 -m unittest discover -s . -p "test_*.py" -v
 | [README.md](README.md) | 项目主文档（当前） |
 | [integrations/README.md](integrations/README.md) | **CI/CD 集成指南** ⭐ |
 | [integrations/QUICK_START.md](integrations/QUICK_START.md) | **快速集成指南** ⚡ |
+| [integrations/CNB_GUIDE.md](integrations/CNB_GUIDE.md) | **CNB 平台集成指南** ⭐ |
 | [TEAM_GUIDE.md](TEAM_GUIDE.md) | 团队使用指南 |
 | [configs/README.md](configs/README.md) | 配置模板说明 |
 | [code-scan/README.md](code-scan/README.md) | 代码扫描使用说明 |
@@ -303,11 +307,11 @@ python3 -m unittest discover -s . -p "test_*.py" -v
 
 ```bash
 # 镜像扫描
-curl -sL https://raw.githubusercontent.com/your-org/ScanGuard/main/integrations/scripts/image-scan.sh | \
+curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/image-scan.sh | \
 bash -s -- <镜像名称> [阻断级别] [webhook_key]
 
 # 代码扫描
-curl -sL https://raw.githubusercontent.com/your-org/ScanGuard/main/integrations/scripts/code-scan.sh | \
+curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
 bash -s -- <token> <project> [output] [wechat_key] [scan_dir]
 ```
 
@@ -318,11 +322,13 @@ bash -s -- <token> <project> [output] [wechat_key] [scan_dir]
 - **GitLab CI**: [镜像扫描](integrations/image-scan/gitlab-ci.yml) | [代码扫描](integrations/code-scan/gitlab-ci.yml)
 - **GitHub Actions**: [镜像扫描](integrations/image-scan/github-actions.yml) | [代码扫描](integrations/code-scan/github-actions.yml)
 - **Jenkins**: [镜像扫描](integrations/image-scan/jenkins-pipeline.groovy) | [代码扫描](integrations/code-scan/jenkins-pipeline.groovy)
+- **CNB 平台** ⭐: [镜像扫描](integrations/image-scan/cnb.yml) | [代码扫描](integrations/code-scan/cnb.yml) | [集成指南](integrations/CNB_GUIDE.md)
 
 ### 📖 集成文档
 
 - **[快速开始](integrations/QUICK_START.md)** - 一分钟快速集成
 - **[完整集成指南](integrations/README.md)** - 详细的集成说明和示例
+- **[CNB 平台集成指南](integrations/CNB_GUIDE.md)** ⭐ - CNB 平台详细集成说明
 
 ### 传统方式（需要下载项目）
 
@@ -357,5 +363,5 @@ A: 从 `standard.conf` 开始，添加各语言的规则配置。参考 [配置�
 ---
 
 **维护团队**：ScanGuard 项目组  
-**最后更新**：2024年12月
+**最后更新**：2025年12月
 
