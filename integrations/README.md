@@ -37,10 +37,100 @@ bash -s -- <镜像名称> [阻断级别] [webhook_key]
 **代码扫描：**
 ```bash
 curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
-bash -s -- <token> <project> [output] [wechat_key] [scan_dir]
+bash -s -- <token> <project> [output] [wechat_key] [scan_dir] [sonar_host]
 ```
 
-### 方式二：使用 CI/CD 配置文件
+### 方式二：在项目目录中直接执行扫描
+
+如果你需要在自己的项目目录中直接执行扫描，可以使用以下方式：
+
+#### 镜像扫描
+
+**基本用法：**
+```bash
+# 进入你的项目目录
+cd /path/to/your/project
+
+# 执行镜像扫描（扫描已构建的镜像）
+curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/image-scan.sh | \
+bash -s -- your-image:tag HIGH "your-webhook-key"
+```
+
+**完整示例：**
+```bash
+# 1. 构建镜像
+docker build -t my-app:v1.0.0 .
+
+# 2. 扫描镜像
+curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/image-scan.sh | \
+bash -s -- my-app:v1.0.0 CRITICAL "your-webhook-key"
+
+# 3. 或使用环境变量
+export WECHAT_KEY="your-webhook-key"
+curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/image-scan.sh | \
+bash -s -- my-app:v1.0.0 HIGH
+```
+
+#### 代码扫描
+
+**基本用法：**
+```bash
+# 进入你的项目目录
+cd /path/to/your/project
+
+# 执行代码扫描（扫描当前目录）
+curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
+bash -s -- your-token your-project-name "报告.md" "your-webhook-key" . "http://sonar.example.com:9000"
+```
+
+**完整示例：**
+```bash
+# 1. 进入项目目录
+cd /path/to/your/project
+
+# 2. 设置环境变量（推荐）
+export SONAR_TOKEN="your-sonar-token"
+export SONAR_HOST="https://sonar.example.com"
+export WECHAT_KEY="your-webhook-key"
+
+# 3. 执行扫描（扫描当前目录）
+curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
+bash -s -- ${SONAR_TOKEN} my-project "代码审查报告.md" ${WECHAT_KEY} .
+
+# 4. 或使用命令行参数（不依赖环境变量）
+curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
+bash -s -- your-token my-project "报告.md" your-webhook-key . "https://sonar.example.com"
+```
+
+**参数说明：**
+- `token`: SonarQube Token（必需）
+- `project`: 项目 Key（必需）
+- `output`: 报告文件名（可选，默认：代码审查报告.md）
+- `wechat_key`: 企业微信 webhook key（可选）
+- `scan_dir`: 扫描目录（可选，默认：当前目录 `.`）
+- `sonar_host`: SonarQube 服务器地址（可选，默认：http://localhost:9000）
+
+**扫描特定子目录：**
+```bash
+# 只扫描 src 目录
+curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
+bash -s -- ${SONAR_TOKEN} my-project "报告.md" ${WECHAT_KEY} ./src "https://sonar.example.com"
+
+# 扫描多个目录（需要多次执行）
+curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
+bash -s -- ${SONAR_TOKEN} my-project-backend "后端报告.md" ${WECHAT_KEY} ./backend "https://sonar.example.com"
+
+curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
+bash -s -- ${SONAR_TOKEN} my-project-frontend "前端报告.md" ${WECHAT_KEY} ./frontend "https://sonar.example.com"
+```
+
+**注意事项：**
+- 确保已安装 Docker（脚本使用 Docker 运行扫描器）
+- 扫描目录必须是绝对路径或相对于当前目录的路径
+- 如果项目中没有 `exclusions.txt`，脚本会自动下载默认排除规则
+- 扫描报告会保存在扫描目录中
+
+### 方式三：使用 CI/CD 配置文件
 
 直接复制对应平台的配置文件到你的项目中，并根据需要修改。
 
