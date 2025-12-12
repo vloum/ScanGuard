@@ -28,7 +28,8 @@ NC='\033[0m' # No Color
 echo -e "${BLUE}=== SonarQube 报告导出工具 ===${NC}"
 
 # 配置（支持环境变量，有默认值）
-SONAR_HOST="${SONAR_HOST:-https://sonar.fagougou.com}"
+# SonarQube 服务器地址（请修改为你的 SonarQube 地址）
+SONAR_HOST="${SONAR_HOST:-http://localhost:9000}"
 SONAR_PROJECT="${SONAR_PROJECT:-audit-backend}"
 WECHAT_KEY="${WECHAT_KEY:-}"
 OUTPUT_FILE="${OUTPUT_FILE:-代码审查报告.md}"
@@ -187,14 +188,19 @@ echo -e "${YELLOW}开始扫描代码仓库...${NC}"
 # 优先使用本地 exclusions 配置
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 LOCAL_EXCLUSIONS="${SCRIPT_DIR}/exclusions.txt"
-EXCLUSIONS_URL="https://coco-front-1254426977.cos.ap-guangzhou.myqcloud.com/trivy/sonar_exclusions.txt"
+# 排除规则 URL（可选，如果未配置则使用本地文件）
+# 开源后请替换为实际的 GitHub raw 地址，例如：
+# EXCLUSIONS_URL="https://raw.githubusercontent.com/YOUR_ORG/ScanGuard/main/code-scan/exclusions.txt"
+EXCLUSIONS_URL=""
 
 if [ -f "${LOCAL_EXCLUSIONS}" ]; then
     echo -e "${YELLOW}使用本地 exclusions 配置: ${LOCAL_EXCLUSIONS}${NC}"
     exclusions_raw=$(cat "${LOCAL_EXCLUSIONS}" || echo "")
-else
+elif [ -n "${EXCLUSIONS_URL}" ]; then
     echo -e "${YELLOW}从远程读取 exclusions 配置...${NC}"
     exclusions_raw=$(curl -sL "${EXCLUSIONS_URL}" || echo "")
+else
+    exclusions_raw=""
 fi
 
 # 处理多行内容：去除注释、去除空行、去除首尾空白、用逗号拼接
@@ -669,7 +675,10 @@ fi
 
 # 优先使用本地 Python 脚本
 LOCAL_PYTHON_SCRIPT="${SCRIPT_DIR}/generate_report.py"
-PYTHON_SCRIPT_URL="https://coco-front-1254426977.cos.ap-guangzhou.myqcloud.com/trivy/generate_sonar_report.py"
+# Python 脚本 URL（可选，如果未配置则使用本地文件）
+# 开源后请替换为实际的 GitHub raw 地址，例如：
+# PYTHON_SCRIPT_URL="https://raw.githubusercontent.com/YOUR_ORG/ScanGuard/main/code-scan/generate_report.py"
+PYTHON_SCRIPT_URL=""
 
 # 在项目目录下创建临时脚本文件（避免 macOS 临时目录挂载问题）
 TEMP_SCRIPT="${PROJECT_ROOT}/.tmp_generate_sonar_report.py"
@@ -685,8 +694,8 @@ if [ -f "${LOCAL_PYTHON_SCRIPT}" ]; then
     echo -e "${YELLOW}使用本地 Python 脚本: ${LOCAL_PYTHON_SCRIPT}${NC}"
     cp "${LOCAL_PYTHON_SCRIPT}" "${TEMP_SCRIPT}"
     echo -e "${GREEN}✓ Python 脚本已复制${NC}"
-else
-    echo -e "${YELLOW}从线上下载 Python 脚本...${NC}"
+elif [ -n "${PYTHON_SCRIPT_URL}" ] && [ "${PYTHON_SCRIPT_URL}" != "" ]; then
+    echo -e "${YELLOW}从远程下载 Python 脚本...${NC}"
     # 在外部下载 Python 脚本
     if ! curl -sSL "${PYTHON_SCRIPT_URL}" -o "${TEMP_SCRIPT}"; then
         echo -e "${RED}错误: 无法下载 Python 脚本${NC}"
@@ -702,6 +711,10 @@ else
     fi
 
     echo -e "${GREEN}✓ Python 脚本下载成功${NC}"
+else
+    echo -e "${RED}错误: 未找到 Python 脚本${NC}"
+    echo -e "${YELLOW}提示: 请确保 generate_report.py 文件存在于 code-scan 目录${NC}"
+    exit 1
 fi
 
 # 验证文件确实存在

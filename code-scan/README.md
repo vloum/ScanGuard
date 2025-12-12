@@ -70,7 +70,7 @@ export WECHAT_KEY=webhook_key
 
 | 变量名 | 说明 | 默认值 |
 |--------|------|--------|
-| `SONAR_HOST` | SonarQube 服务器地址 | `https://sonar.fagougou.com` |
+| `SONAR_HOST` | SonarQube 服务器地址 | `http://localhost:9000` |
 | `SONAR_PROJECT` | 项目 Key | `audit-backend` |
 | `SONAR_TOKEN` | SonarQube Token | 无（必须提供） |
 | `WECHAT_KEY` | 企业微信 Webhook Key | 无（可选） |

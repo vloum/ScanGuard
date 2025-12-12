@@ -5,7 +5,7 @@ pipeline {
     agent any
     
     environment {
-        SONAR_HOST = 'https://sonar.fagougou.com'  // 修改为你的 SonarQube 地址
+        SONAR_HOST = 'http://localhost:9000'  // 修改为你的 SonarQube 地址
         // 在 Jenkins Credentials 中配置：
         // SONAR_TOKEN: SonarQube Token（必需）
         // SONAR_PROJECT: 项目 Key（可选，默认使用 JOB_NAME）
