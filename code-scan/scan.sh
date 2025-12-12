@@ -3,7 +3,7 @@
 # SonarQube 报告导出脚本（使用 Docker 运行，无需本地 Python 环境）
 # 
 # 使用方法: 
-#   ./scripts/export_sonar_report.sh [token] [output_file] [wechat_key]
+#   ./scan.sh [token] [project] [output_file] [wechat_key] [scan_directory] [sonar_host]
 #
 # 环境变量配置（可选）:
 #   SONAR_HOST      - SonarQube 服务器地址（默认: http://localhost:9000）
@@ -11,10 +11,14 @@
 #   WECHAT_KEY      - 企业微信 webhook key（可选）
 #
 # 示例:
+#   # 使用环境变量
 #   export SONAR_HOST="http://your-sonarqube-server:9000"
 #   export SONAR_PROJECT="your-project-key"
 #   export WECHAT_KEY="your-webhook-key"
-#   ./scripts/export_sonar_report.sh your_token
+#   ./scan.sh your_token
+#
+#   # 使用命令行参数（推荐）
+#   ./scan.sh your_token your-project "报告.md" your-webhook-key . "http://sonar.example.com:9000"
 
 set -e
 
@@ -36,15 +40,24 @@ OUTPUT_FILE="${OUTPUT_FILE:-代码审查报告.md}"
 
 # 参数解析：支持命令行参数和环境变量
 # 优先级：命令行参数 > 环境变量 > 默认值
-# 参数格式: [token] [project] [output_file] [wechat_key] [scan_directory]
+# 参数格式: [token] [project] [output_file] [wechat_key] [scan_directory] [sonar_host]
 # 注意：当通过 curl | bash 执行时，参数会通过 bash -s -- 传递
-if [ $# -ge 5 ]; then
+if [ $# -ge 6 ]; then
+    # 6个参数：token, project, output_file, wechat_key, scan_directory, sonar_host
+    SONAR_TOKEN="${1}"
+    SONAR_PROJECT="${2}"
+    OUTPUT_FILE="${3}"
+    WECHAT_KEY="${4}"
+    SCAN_DIR="${5}"
+    SONAR_HOST="${6}"
+elif [ $# -ge 5 ]; then
     # 5个参数：token, project, output_file, wechat_key, scan_directory
     SONAR_TOKEN="${1}"
     SONAR_PROJECT="${2}"
     OUTPUT_FILE="${3}"
     WECHAT_KEY="${4}"
     SCAN_DIR="${5}"
+    # SONAR_HOST 使用环境变量或默认值
 elif [ $# -ge 4 ]; then
     # 4个参数：token, project, output_file, wechat_key
     SONAR_TOKEN="${1}"

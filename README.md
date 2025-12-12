@@ -322,7 +322,7 @@ bash -s -- <镜像名称> [阻断级别] [webhook_key]
 
 # 代码扫描
 curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
-bash -s -- <token> <project> [output] [wechat_key] [scan_dir]
+bash -s -- <token> <project> [output] [wechat_key] [scan_dir] [sonar_host]
 ```
 
 ### 📦 平台集成配置

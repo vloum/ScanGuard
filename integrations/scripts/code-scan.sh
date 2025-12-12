@@ -1,7 +1,7 @@
 #!/bin/bash
 # =================================================================
 # ScanGuard 代码扫描 - 远程执行脚本
-# 用法: curl -sL <URL> | bash -s -- <TOKEN> <PROJECT> [OUTPUT] [WECHAT_KEY] [SCAN_DIR]
+# 用法: curl -sL <URL> | bash -s -- <TOKEN> <PROJECT> [OUTPUT] [WECHAT_KEY] [SCAN_DIR] [SONAR_HOST]
 # =================================================================
 
 set -e
@@ -11,8 +11,7 @@ SONAR_PROJECT=$2
 OUTPUT_FILE=${3:-""}
 WECHAT_KEY=${4:-""}
 SCAN_DIR=${5:-"."}
-
-SONAR_HOST=${SONAR_HOST:-"http://localhost:9000"}
+SONAR_HOST=${6:-${SONAR_HOST:-"http://localhost:9000"}}
 SCANNER_IMAGE="sonarsource/sonar-scanner-cli:latest"
 
 # 颜色定义
@@ -28,7 +27,7 @@ echo -e "${BLUE}=========================================${NC}"
 
 if [ -z "$SONAR_TOKEN" ] || [ -z "$SONAR_PROJECT" ]; then
     echo -e "${RED}[错误] 请提供 SonarQube Token 和项目名称${NC}"
-    echo "用法: curl -sL <URL> | bash -s -- <token> <project> [output] [wechat_key] [scan_dir]"
+    echo "用法: curl -sL <URL> | bash -s -- <token> <project> [output] [wechat_key] [scan_dir] [sonar_host]"
     exit 1
 fi
 

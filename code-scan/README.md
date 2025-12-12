@@ -65,6 +65,8 @@ export WECHAT_KEY=webhook_key
 - `项目Key`（可选）：SonarQube 项目 Key，默认从环境变量 `SONAR_PROJECT` 读取
 - `输出文件`（可选）：报告输出文件名，默认 `代码审查报告.md`
 - `企业微信Key`（可选）：企业微信 Webhook Key，用于上传报告
+- `扫描目录`（可选）：要扫描的目录路径，默认为当前目录
+- `SonarQube服务器地址`（可选）：SonarQube 服务器地址，默认从环境变量 `SONAR_HOST` 读取或使用 `http://localhost:9000`
 
 ### 环境变量配置
 
@@ -186,7 +188,12 @@ export SONAR_PROJECT=my-project
 
 3. 运行扫描，脚本会自动读取配置文件并尝试应用规则配置：
    ```bash
+   # 使用环境变量（推荐）
+   export SONAR_HOST="http://your-sonarqube-server:9000"
    ./scan.sh <token> <project>
+   
+   # 或使用命令行参数
+   ./scan.sh <token> <project> [output] [wechat_key] [scan_dir] [sonar_host]
    ```
 
 **配置文件说明：**

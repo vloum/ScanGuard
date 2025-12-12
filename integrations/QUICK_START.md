@@ -24,8 +24,15 @@ bash -s -- ${IMAGE_NAME} HIGH
 
 **本地执行：**
 ```bash
+# 方式1：使用环境变量（推荐）
+export SONAR_TOKEN="your-sonar-token"
+export SONAR_HOST="https://sonar.example.com"
 curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
 bash -s -- ${SONAR_TOKEN} my-project "" "your-webhook-key" .
+
+# 方式2：使用命令行参数
+curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
+bash -s -- ${SONAR_TOKEN} my-project "" "your-webhook-key" . "https://sonar.example.com"
 ```
 
 **在 CI/CD 中：**
@@ -35,9 +42,13 @@ export SONAR_TOKEN="your-sonar-token"
 export SONAR_HOST="https://sonar.example.com"
 export WECHAT_KEY="your-webhook-key"
 
-# 执行扫描
+# 执行扫描（使用环境变量）
 curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
 bash -s -- ${SONAR_TOKEN} ${CI_PROJECT_NAME} "" ${WECHAT_KEY} ${CI_PROJECT_DIR}
+
+# 或使用命令行参数指定 SONAR_HOST
+curl -sL https://cnb.cool/fagougou/ScanGuard/-/git/raw/main/integrations/scripts/code-scan.sh | \
+bash -s -- ${SONAR_TOKEN} ${CI_PROJECT_NAME} "" ${WECHAT_KEY} ${CI_PROJECT_DIR} "https://sonar.example.com"
 ```
 
 ## 📋 环境变量说明
